@@ -16,9 +16,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@500;600;700&display=swap">
 <style>
-/* Layout: a sticky game HUD over a night-city postcard; below it the job board,
-   with the heist tracker + pay rates in a side rail on desktop that folds under
-   the board on phones. One dark world on purpose: it's a game, not a settings page. */
+/* Layout: a sticky game HUD over a night-city postcard; below it the job board.
+   One dark world on purpose: it's a game, not a settings page. */
 :root {
   color-scheme: dark;
   /* colour */
@@ -101,13 +100,6 @@ button:focus-visible, input:focus-visible, summary:focus-visible, a:focus-visibl
   letter-spacing: .16em;
   text-transform: uppercase;
   color: var(--smog);
-}
-.panel-title {
-  margin: 0;
-  font: 900 32px/.9 var(--font-display);
-  letter-spacing: .01em;
-  text-transform: uppercase;
-  text-wrap: balance;
 }
 
 /* ───────────────────────── HUD ───────────────────────── */
@@ -301,7 +293,6 @@ button:focus-visible, input:focus-visible, summary:focus-visible, a:focus-visibl
   text-shadow: 0 1px 8px rgba(5, 4, 10, .8);
 }
 
-/* layout: the job board, then Gangsta Credit tucked in under it */
 .layout { display: flex; flex-direction: column; gap: 16px; }
 .big { scroll-margin-top: 76px; }
 
@@ -365,84 +356,6 @@ button:focus-visible, input:focus-visible, summary:focus-visible, a:focus-visibl
 .composer--tomorrow .add-btn { background: var(--dusk); }
 @keyframes nudge { 25% { transform: translateX(-6px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-3px); } }
 
-/* ───────────────────────── heist tracker (small, under the board) ───────────────────────── */
-.heist {
-  background: linear-gradient(180deg, rgba(255, 209, 102, .06), transparent 60%), var(--asphalt);
-  border-color: rgba(255, 209, 102, .18);
-}
-.panel.heist { padding: 12px 16px; }
-.heist-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-.heist-title {
-  margin: 0;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 2px 10px;
-  font: 900 20px/1 var(--font-display);
-  letter-spacing: .02em;
-  text-transform: uppercase;
-}
-.heist-sub {
-  font: 600 12px/1 var(--font-hud);
-  letter-spacing: .12em;
-  color: var(--dim);
-}
-.heist-count {
-  font: 900 26px/.8 var(--font-display);
-  color: var(--gold);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-.heist-count small { font-size: 15px; color: var(--dim); }
-.slots {
-  list-style: none;
-  margin: 10px 0 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(5, 34px);
-  gap: 6px;
-}
-.slot {
-  aspect-ratio: 1 / 1;
-  max-width: 100%;
-  display: grid;
-  place-items: center;
-  border: 1.5px dashed rgba(255, 209, 102, .32);
-  color: rgba(255, 209, 102, .4);
-  font: 800 15px/1 var(--font-display);
-  transform: skewX(-6deg);
-}
-.slot svg { width: 58%; height: auto; transform: skewX(6deg); }
-.slot.is-filled {
-  border: 0;
-  background: linear-gradient(160deg, #ffe39a, var(--gold) 45%, var(--flare));
-  color: var(--shade);
-  box-shadow: 0 6px 16px -8px rgba(255, 170, 60, .8);
-}
-.slot.is-new { animation: slotPop .6s var(--snap); }
-@keyframes slotPop {
-  0% { transform: skewX(-6deg) scale(.3) rotate(-12deg); opacity: 0; }
-  100% { transform: skewX(-6deg) scale(1) rotate(0); opacity: 1; }
-}
-.banked { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-.banked li {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 10px;
-  padding: 6px 4px 6px 10px;
-  background: rgba(255, 209, 102, .07);
-}
-.banked li > svg { width: 16px; height: 16px; color: var(--gold); }
-.banked-text {
-  font: 600 15px/1.3 var(--font-body);
-  color: var(--smog);
-  text-decoration: line-through;
-  text-decoration-color: rgba(255, 209, 102, .7);
-  text-decoration-thickness: 2px;
-  overflow-wrap: anywhere;
-}
-.banked-empty { margin: 10px 0 0; font-size: 14px; color: var(--smog); }
 .mini-x {
   position: relative;
   width: 30px;
@@ -457,19 +370,6 @@ button:focus-visible, input:focus-visible, summary:focus-visible, a:focus-visibl
 }
 .mini-x::after { content: ""; position: absolute; inset: -6px; }
 .mini-x svg { width: 15px; height: 15px; }
-.lifetime {
-  margin: 10px 0 0;
-  padding-top: 10px;
-  border-top: 1px solid var(--line);
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 18px;
-  font: 600 12px/1 var(--font-hud);
-  letter-spacing: .12em;
-  text-transform: uppercase;
-  color: var(--dim);
-}
-.lifetime b { color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; }
 
 /* ───────────────────────── the big score ───────────────────────── */
 @property --spin { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
@@ -2317,20 +2217,6 @@ body.is-shake .wrap { animation: shake .4s; }
 
     </section>
 
-    <section class="panel heist" aria-labelledby="heist-title">
-      <div class="heist-head">
-        <h2 class="heist-title" id="heist-title">Gangsta Credit <span class="heist-sub">5 wins = a heist</span></h2>
-        <div class="heist-count" aria-live="polite"><span id="heist-now">0</span><small>/5</small></div>
-      </div>
-      <ol class="slots" id="slots" aria-label="Heist progress"></ol>
-      <ul class="banked" id="completed-list" aria-label="Banked wins"></ul>
-      <p class="banked-empty" id="banked-empty">Bank 5 wins to pull off the heist.</p>
-      <p class="lifetime">
-        <span>Lifetime <b id="wins-counter">0</b> wins</span>
-        <span><b id="heist-total">0</b> heists</span>
-        <span><b id="big-total">0</b> big scores</span>
-      </p>
-    </section>
   </div>
 
   <footer class="footer">
@@ -2497,7 +2383,7 @@ body.is-shake .wrap { animation: shake .4s; }
           <button type="submit" class="add-btn" id="coon-go">Go</button>
         </div>
       </form>
-      <p class="coon-note">Any length from 1 minute to 4 hours. It fills the app; Shrink tucks it into the corner.</p>
+      <p class="coon-note">Any length from 1 minute to 4 hours. It fills the app; Shrink, or a tap on the screen, tucks it into the corner.</p>
     </div>
 
     <div class="coon-pane" id="coon-plan" role="tabpanel" aria-labelledby="coon-tab-plan" hidden>
@@ -2704,7 +2590,6 @@ body.is-shake .wrap { animation: shake .4s; }
   const landedIds = new Set();
   let pickedId = null;
   let justAddedId = null;
-  let lastBankedCount = visibleCompletedMissions.length;
   let cashAnimating = false;
 
   // ── DOM ────────────────────────────────────────────────────────────────
@@ -2715,9 +2600,6 @@ body.is-shake .wrap { animation: shake .4s; }
   const jailListEl = $('jail-list');
   const emptyStateEl = $('empty-state');
   const jailEmptyStateEl = $('jail-empty-state');
-  const completedListEl = $('completed-list');
-  const bankedEmptyEl = $('banked-empty');
-  const slotsEl = $('slots');
   const cashEl = $('total-cash');
   const starsEl = $('stars');
   const tabActive = $('tab-active');
@@ -3413,31 +3295,6 @@ body.is-shake .wrap { animation: shake .4s; }
     renderStrip();
   }
 
-  function renderHeist() {
-    const n = Math.min(visibleCompletedMissions.length, HEIST_SIZE);
-    $('heist-now').textContent = String(n);
-    slotsEl.replaceChildren(...Array.from({ length: HEIST_SIZE }, (_, i) => {
-      const filled = i < n;
-      const li = h('li', {
-        class: ['slot', filled ? 'is-filled' : '', filled && i >= lastBankedCount ? 'is-new' : ''].join(' ').trim(),
-        'aria-label': filled ? `Win ${i + 1} banked` : `Win ${i + 1} open`,
-      });
-      if (filled) li.append(iconEl(ICON.cash)); else li.textContent = String(i + 1);
-      return li;
-    }));
-    lastBankedCount = n;
-
-    completedListEl.replaceChildren(...visibleCompletedMissions.map((text, index) => h('li', null,
-      iconEl(ICON.check),
-      h('span', { class: 'banked-text' }, text),
-      h('button', { class: 'mini-x', type: 'button', 'data-index': String(index), 'aria-label': `Remove "${text}" from banked wins`, icon: ICON.x }),
-    )));
-    completedListEl.hidden = visibleCompletedMissions.length === 0;
-    bankedEmptyEl.hidden = visibleCompletedMissions.length > 0;
-    $('wins-counter').textContent = totalWinsCount.toLocaleString('en-US');
-    $('heist-total').textContent = heistsScored.toLocaleString('en-US');
-  }
-
   function renderLadder() {
     const idx = rankIndex(totalCash);
     $('ladder').replaceChildren(...RANKS.map((r, i) => h('li', {
@@ -3454,7 +3311,6 @@ body.is-shake .wrap { animation: shake .4s; }
   function renderUI() {
     renderHUD();
     renderBoard();
-    renderHeist();
     renderLadder();
     renderBig();
     renderDev();
@@ -3659,7 +3515,6 @@ body.is-shake .wrap { animation: shake .4s; }
     clearTimeout(ovClearTimer);
     if (visibleCompletedMissions.length === 0) return;
     visibleCompletedMissions = [];
-    lastBankedCount = 0;
     saveData();
     renderUI();
   }
@@ -3769,25 +3624,6 @@ body.is-shake .wrap { animation: shake .4s; }
     if (reduceMotion()) { finish(); return; }
     card.classList.add('is-dropped');
     setTimeout(() => collapseThen(card, finish), 280);
-  }
-
-  function unbank(index) {
-    const [text] = visibleCompletedMissions.splice(index, 1);
-    if (text === undefined) return;
-    lastBankedCount = visibleCompletedMissions.length;
-    holdSync();
-    saveData();
-    renderUI();
-    toast('Removed from banked wins', {
-      action: 'Undo',
-      duration: 5000,
-      onAction: () => {
-        visibleCompletedMissions.splice(Math.min(index, visibleCompletedMissions.length), 0, text);
-        lastBankedCount = visibleCompletedMissions.length;
-        saveData();
-        renderUI();
-      },
-    });
   }
 
   function animateOut(card, cls, done) {
@@ -4077,7 +3913,6 @@ body.is-shake .wrap { animation: shake .4s; }
       $('trophy-list').replaceChildren(...trophies.slice(0, 3).map((t) => h('li', null,
         iconEl(ICON.trophy), h('span', null, t.text), h('time', null, shortDate(t.at)))));
     }
-    $('big-total').textContent = trophies.length.toLocaleString('en-US');
     renderStrip();
   }
 
@@ -4371,11 +4206,6 @@ body.is-shake .wrap { animation: shake .4s; }
 
   $('big-toggle').addEventListener('click', () => setBigOpen($('big-body').hidden));
 
-  completedListEl.addEventListener('click', (e) => {
-    const btn = e.target.closest('button[data-index]');
-    if (btn) unbank(Number(btn.dataset.index));
-  });
-
   function setTab(tab, focus) {
     const changed = tab !== currentTab;
     currentTab = tab;
@@ -4431,7 +4261,6 @@ body.is-shake .wrap { animation: shake .4s; }
     tomorrowMissions = [];
     openTray = null;
     pickedId = null;
-    lastBankedCount = 0;
     saveData();
     renderUI();
     paintSky(true);
@@ -4512,7 +4341,6 @@ body.is-shake .wrap { animation: shake .4s; }
     if (toInt(d.gta_wins) > totalWinsCount) {
       visibleCompletedMissions = list(d.gta_visible_completed).filter((t) => typeof t === 'string').slice(0, HEIST_SIZE - 1);
     }
-    lastBankedCount = visibleCompletedMissions.length;
 
     totalCash = Math.max(totalCash, toInt(d.gta_cash));
     totalWinsCount = Math.max(totalWinsCount, toInt(d.gta_wins));
@@ -5270,9 +5098,41 @@ body.is-shake .wrap { animation: shake .4s; }
   window.addEventListener('resize', fitFrames);
   fitFrames();
 
+  // ── Tap the screen to close full screen ──
+  // In a full-screen view, a tap on any empty bit of screen closes it. Things you can use (buttons,
+  // boxes, cards) don't count, and nor does a near miss, a drag, a scroll or a long press. With the
+  // phone's keyboard up, or something half typed, the first tap only leaves the box.
+  const emptyTap = (() => {
+    const IN_USE = 'a, button, input, select, textarea, label, summary, form, li, dialog, iframe, [role="button"], [contenteditable]';
+    const inUse = (el) => !!el && !!el.closest(IN_USE);
+    let down = null;
+    let usedAt = -Infinity;
+    document.addEventListener('pointerdown', (e) => {
+      const { target: t, clientX: x, clientY: y, timeStamp: at } = e;
+      down = null;
+      if (inUse(t)) { usedAt = at; return; }
+      if (!e.isPrimary || e.button || at - usedAt < 500 || String(getSelection())) return;
+      const box = document.activeElement;
+      if (box && box.matches('textarea, input:not([type="checkbox"], [type="radio"])') && (e.pointerType !== 'mouse' || box.value)) return;
+      if ([[0, -12], [12, 0], [0, 12], [-12, 0]].some(([dx, dy]) => inUse(document.elementFromPoint(x + dx, y + dy)))) return;
+      if (t.clientWidth && x >= t.getBoundingClientRect().left + t.clientLeft + t.clientWidth) return; // the scrollbar
+      down = { x, y, at };
+    }, true);
+    return {
+      // was this click one? Each tap only counts once, so it closes one thing at a time
+      hit(e) {
+        const d = down;
+        down = null;
+        return !!d && !inUse(e.target) && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 10 && e.timeStamp - d.at < 600 && !String(getSelection());
+      },
+      // something just filled the screen by itself: don't let a tap meant for what was there close it
+      wait() { down = null; usedAt = performance.now(); },
+    };
+  })();
+
   // ── Full screen for the Ezycal and Hood tabs (like raccoon mode) ───────
   // The tab covers the whole page, and where the browser allows it, the screen too.
-  // Shrink, Esc, or leaving the tab puts it back.
+  // Shrink, Esc, a tap on an empty bit of the screen, or leaving the tab puts it back.
   (() => {
     const SHRINK_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
     const FULL_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
@@ -5318,6 +5178,13 @@ body.is-shake .wrap { animation: shake .4s; }
       if (!d || d.source !== 'homies' || d.type !== 'fullscreen') return;
       const panel = $('hood-panel');
       if (open === panel) exit(); else { exit(); enter(panel); }
+    });
+    document.querySelectorAll('.frame-panel').forEach((panel) => panel.addEventListener('click', (e) => { if (emptyTap.hit(e)) exit(); }));
+    // Ezycal says when an empty bit of it was tapped
+    window.addEventListener('message', (e) => {
+      const d = e.data;
+      if (e.origin !== location.origin || e.source !== calendarFrame.contentWindow) return;
+      if (d && d.source === 'easycal' && d.type === 'empty-tap' && open && open.id === 'calendar-panel') exit();
     });
     // switching tabs (or the tab being hidden) always shrinks it
     new MutationObserver(() => { if (open && open.hidden) exit(); }).observe(document.querySelector('.board'), {subtree: true, attributes: true, attributeFilter: ['hidden']});
@@ -5446,6 +5313,7 @@ body.is-shake .wrap { animation: shake .4s; }
   }
 
   function setCoonOpen(open) {
+    if (open && coonEl.hidden) emptyTap.wait();
     coonEl.hidden = !open;
     // While the timer fills the screen, the app behind it can't be tabbed into or scrolled.
     document.querySelector('.hud').inert = open;
@@ -5979,12 +5847,16 @@ body.is-shake .wrap { animation: shake .4s; }
     else if (coon.mode === 'quick') startCoon('quick', COON_QUICK_MINS);
     else startCoon('custom', coon.mins);
   });
+  // out of full screen: a running timer shrinks into the corner, a finished one is put away
+  const leaveCoon = () => { if (coonDone) clearCoon(); else $('coon-hide').click(); };
   coonEl.addEventListener('animationend', (e) => { if (e.animationName === 'nudge') coonEl.classList.remove('is-shake'); });
   coonEl.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
     e.preventDefault();
-    if (coonDone) clearCoon(); else $('coon-hide').click();
+    leaveCoon();
   });
+  // a tap on the screen does the same
+  coonEl.addEventListener('click', (e) => { if (emptyTap.hit(e)) leaveCoon(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) tickCoon(); });
 
   // A timer left running when the app was closed: pick it back up (a planned run skips ahead to
