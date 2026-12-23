@@ -31,10 +31,7 @@ same ones as in the standalone Hood on that device.
 
 The Ezycal and Hood tabs each have a **⛶ Full screen** button, like raccoon
 mode. The tab covers the whole screen, and where the browser allows it, hides
-the browser bars too. **A tap on any empty bit of the screen** puts it back, and so do
-**Shrink**, Esc and the phone's back gesture. Buttons, boxes and cards work as usual, and a
-near miss, a drag or a scroll never closes it. The same tap shrinks a raccoon timer into its
-corner (it keeps running).
+the browser bars too. **Shrink**, Esc, or the phone's back gesture puts it back.
 
 ## Mission Possible Plus vs Mission Possible
 
@@ -46,9 +43,8 @@ clear each other's. The
 **gear** at the top right opens Settings: switch any tab on or off (hiding a tab
 never deletes what's in it), and look up the **pay rates & rules** and the **rank
 ladder**. On a phone the tabs wrap onto a second row so none hide off the edge.
-Every 5 wins still score a heist; the message after each job says how far along you are
-(**Heist 3/5**), and there's no panel for it on the page. The **raccoon icon** opens raccoon
-mode (see below). **The Big
+**Gangsta Credit** (5 wins = a heist) is the small panel under the job board. The
+**raccoon icon** next to it opens raccoon mode (see below). **The Big
 Score** is the slim gold bar under the banner; tap it to plan it, add prep steps or
 cash it in.
 
