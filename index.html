@@ -4444,6 +4444,7 @@ body.is-shake .wrap { animation: shake .4s; }
     'mp_notes', 'mp_notes_gone', 'mp_sahara', 'mp_sahara_gone'];
 
   // Notes: combined by id; a deleted note stays deleted; the newest edit of a note wins.
+  // (Pins are a Pro thing: Plus doesn't show them, but keeps them.)
   function mergeNotes(d, sum) {
     const list = (v) => (Array.isArray(v) ? v : []);
     const goneIds = new Set([...notesGone, ...list(d.mp_notes_gone).filter(Number.isFinite)]);
@@ -4451,8 +4452,8 @@ body.is-shake .wrap { animation: shake .4s; }
     list(d.mp_notes).forEach((n) => {
       if (!n || typeof n.text !== 'string' || !Number.isFinite(n.id) || !Number.isFinite(n.updatedAt) || goneIds.has(n.id)) return;
       const mine = notes.find((x) => x.id === n.id);
-      if (!mine) { notes.push({ id: n.id, text: n.text.slice(0, 5000), updatedAt: n.updatedAt }); sum.notes = (sum.notes || 0) + 1; }
-      else if (n.updatedAt > mine.updatedAt) { mine.text = n.text.slice(0, 5000); mine.updatedAt = n.updatedAt; sum.notes = (sum.notes || 0) + 1; }
+      if (!mine) { notes.push({ id: n.id, text: n.text.slice(0, 5000), updatedAt: n.updatedAt, pinned: !!n.pinned }); sum.notes = (sum.notes || 0) + 1; }
+      else if (n.updatedAt > mine.updatedAt) { mine.text = n.text.slice(0, 5000); mine.updatedAt = n.updatedAt; mine.pinned = !!n.pinned; sum.notes = (sum.notes || 0) + 1; }
     });
     notesGone = Array.from(goneIds).slice(-500);
   }
@@ -4749,7 +4750,11 @@ body.is-shake .wrap { animation: shake .4s; }
     async function push() {
       if (!ready) return;
       try {
-        await docRef.set({ data: payload(), device: deviceId, updatedAt: Date.now() });
+        // Replace only the fields Plus knows. Pro keeps more in the same document (Now now, Wins,
+        // Shelf, Hours...), and saving the whole thing would wipe those.
+        const data = payload();
+        await docRef.set({ data, device: deviceId, updatedAt: Date.now() },
+          { mergeFields: [...Object.keys(data).map((k) => `data.${k}`), 'device', 'updatedAt'] });
         setStatus(`Synced · ${who()}`);
       } catch {
         setStatus("Sync failed · it'll retry on your next change");
