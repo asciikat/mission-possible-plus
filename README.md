@@ -148,6 +148,9 @@ dropped or moved jobs disappear everywhere; the newest star change wins; cash,
 wins and heists keep the higher number. Undoable actions (drop, reset stars,
 call off a big score) wait about 6 seconds before syncing so Undo still works.
 
+Mission Possible Pro syncs to the same place and keeps more there (Now now, Wins, Shelf, Hours, Fitness,
+pinned notes). Plus saves only the parts it knows and leaves the rest alone.
+
 ### Hood and Ezycal sync too
 The Hood (`homies/{uid}`) and Ezycal (`calendar/{uid}`) sync through the same Firebase project and the same
 Google sign-in. Sign in once with **Sign in to sync** on the board and both tabs pick it up; each also has
