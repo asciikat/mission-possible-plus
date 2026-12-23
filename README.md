@@ -8,7 +8,17 @@ Single page: `index.html`. The Ezycal tab shows the separate calendar at
 `../calendar/`, and the Hood tab shows The Hood at `../homies/` (both in a frame,
 loaded the first time you open the tab).
 
-Tabs: **Today**, **Tomorrow**, **Jail**, **Ezycal** (the calendar), **Hood** and **Notes**.
+Tabs: **Today**, **Tomorrow**, **Jail**, **Sahara**, **Ezycal** (the calendar), **Hood** and **Notes**.
+
+## The Sahara tab
+
+One list for everything Sahara, with no timer. Things here never age, go to Jail, move to
+Today or pay cash. Tap the circle to tick something off, tap the text to edit or delete it,
+and **Clear done** sweeps out the ticked ones (with Undo). It syncs and backs up like notes.
+
+It is the same list as the Sahara tab in Mission Possible Pro (`mp_sahara`). Things added
+here show up in Pro's To-do section, and things from Pro's other sections show up here
+and keep their section.
 
 ## The Hood tab
 

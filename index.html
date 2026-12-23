@@ -705,6 +705,7 @@ button:focus-visible, input:focus-visible, summary:focus-visible, a:focus-visibl
 }
 #tab-jail[aria-selected="true"]::after { background: var(--siren-r); }
 #tab-tomorrow[aria-selected="true"]::after { background: var(--dusk); }
+#tab-sahara[aria-selected="true"]::after { background: var(--flare); }
 #tab-calendar[aria-selected="true"]::after { background: var(--palm); }
 #tab-hood[aria-selected="true"]::after { background: var(--gold); }
 /* four tabs on a small phone: scroll sideways rather than squash */
@@ -970,6 +971,29 @@ button:focus-visible, input:focus-visible, summary:focus-visible, a:focus-visibl
 .job--tomorrow .job-age { color: var(--dusk-ink); }
 .job--tomorrow .job-meta svg { color: var(--dusk-ink); }
 .job--tomorrow .pay { color: rgba(124, 242, 154, .55); }
+
+/* sahara: no clock, no jail. Things stay until you clear them */
+.composer--sahara .dock-row:focus-within {
+  border-color: rgba(255, 155, 61, .75);
+  box-shadow: 0 0 0 4px rgba(255, 155, 61, .16), 0 14px 40px -14px rgba(255, 155, 61, .55);
+}
+.composer--sahara .add-btn { background: var(--flare); }
+.empty--sahara > svg { color: var(--flare); }
+.job--sahara { border-color: rgba(255, 155, 61, .3); }
+.job--sahara .job-done { border-color: rgba(255, 155, 61, .65); background: rgba(255, 155, 61, .06); color: transparent; }
+.job--sahara.is-ticked { opacity: .65; }
+.job--sahara.is-ticked .job-done { background: var(--flare); border-color: var(--flare); color: var(--shade); }
+.job--sahara.is-ticked .job-text { text-decoration: line-through; }
+.sahara-edit {
+  flex: 1 1 100%;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1.5px solid rgba(255, 155, 61, .5);
+  border-radius: 0;
+  background: var(--night);
+  color: var(--ink);
+  font: 500 16px/1.3 var(--font-body);
+}
 
 /* last call: day 5–6 pays double */
 .job--lastcall {
@@ -2021,7 +2045,7 @@ body.is-shake .wrap { animation: shake .4s; }
   .pay { font-size: 22px; }
   .add-btn { padding: 0 14px 0 12px; }
 }
-/* up to seven tabs on a phone: keep them compact; the row scrolls sideways if needed */
+/* up to eight tabs on a phone: keep them compact; the row scrolls sideways if needed */
 @media (max-width: 430px) {
   .tabs { gap: 9px; }
   .tab { gap: 4px; font-size: 17px; }
@@ -2184,6 +2208,7 @@ body.is-shake .wrap { animation: shake .4s; }
           <button class="tab" id="tab-active" role="tab" type="button" aria-selected="true" aria-controls="active-list">Today <span class="count" id="count-active">0</span></button>
           <button class="tab" id="tab-tomorrow" role="tab" type="button" aria-selected="false" aria-controls="tomorrow-list" tabindex="-1">Tomorrow <span class="count" id="count-tomorrow">0</span></button>
           <button class="tab" id="tab-jail" role="tab" type="button" aria-selected="false" aria-controls="jail-list" tabindex="-1">Jail <span class="count" id="count-jail">0</span></button>
+          <button class="tab" id="tab-sahara" role="tab" type="button" aria-selected="false" aria-controls="sahara-panel" tabindex="-1">Sahara <span class="count" id="count-sahara">0</span></button>
           <button class="tab" id="tab-calendar" role="tab" type="button" aria-selected="false" aria-controls="calendar-panel" tabindex="-1">Ezycal</button>
           <button class="tab" id="tab-hood" role="tab" type="button" aria-selected="false" aria-controls="hood-panel" tabindex="-1">Hood</button>
           <button class="tab" id="tab-notes" role="tab" type="button" aria-selected="false" aria-controls="notes-panel" tabindex="-1">Notes</button>
@@ -2233,6 +2258,32 @@ body.is-shake .wrap { animation: shake .4s; }
         <div>
           <h3>Nobody's locked up</h3>
           <p>Jobs land here after 7 days. Break them out for $50 and lose the heat.</p>
+        </div>
+      </div>
+
+      <!-- Sahara: one list with no clock. Nothing here ages, goes to jail or pays cash. -->
+      <div class="sahara-panel" id="sahara-panel" role="tabpanel" aria-labelledby="tab-sahara" hidden>
+        <form class="composer composer--sahara" id="sahara-form" autocomplete="off">
+          <label class="sr-only" for="sahara-input">New thing for Sahara</label>
+          <div class="dock-row">
+            <input type="text" id="sahara-input" maxlength="200" enterkeyhint="done" placeholder="e.g. book tickets">
+            <button type="submit" class="add-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              Add
+            </button>
+          </div>
+        </form>
+        <div class="board-bar" id="sahara-bar">
+          <span class="board-bar-text" id="sahara-bar-text"></span>
+          <button class="pick-btn" id="sahara-clear" type="button">Clear done</button>
+        </div>
+        <ul class="jobs" id="sahara-list" aria-label="Sahara"></ul>
+        <div class="empty empty--sahara" id="sahara-empty" hidden>
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="33" cy="14" r="6"/><path d="M4 38c8 0 11-14 19-14s10 14 21 14M4 38h40"/></svg>
+          <div>
+            <h3>Nothing for Sahara yet</h3>
+            <p>Add anything above. No timer, no jail: it stays here until you clear it.</p>
+          </div>
         </div>
       </div>
 
@@ -2599,13 +2650,33 @@ body.is-shake .wrap { animation: shake .4s; }
   let gone = (Array.isArray(store.get('gta_gone', [])) ? store.get('gta_gone', []) : []).filter(Number.isFinite);
   const markGone = (id) => { if (!gone.includes(id)) gone = gone.concat(id).slice(-500); };
   const unmarkGone = (id) => { gone = gone.filter((g) => g !== id); };
+  // Sahara: a list with no clock. Same saved format as Mission Possible Pro's Sahara tab, which
+  // shares this storage and synced board, so an item's section (sec) is carried along untouched.
+  function cleanSahara(x) {
+    if (!x || typeof x.text !== 'string' || !x.text.trim() || !Number.isFinite(x.id)) return null;
+    return {
+      id: x.id,
+      sec: typeof x.sec === 'string' ? x.sec : 'todo',
+      text: x.text.slice(0, 200),
+      done: x.done === true,
+      updatedAt: Number.isFinite(x.updatedAt) ? x.updatedAt : x.id,
+    };
+  }
+  let sahara = [];
+  let saharaGone = []; // ids deleted on this device, so a sync or merge doesn't bring them back
+  function loadSahara() {
+    const list = (v) => (Array.isArray(v) ? v : []);
+    sahara = list(store.get('mp_sahara', [])).map(cleanSahara).filter(Boolean);
+    saharaGone = list(store.get('mp_sahara_gone', [])).filter(Number.isFinite);
+  }
+  loadSahara();
   let trophies = (Array.isArray(store.get('gta_big_trophies', [])) ? store.get('gta_big_trophies', []) : [])
     .filter((t) => t && typeof t.text === 'string' && Number.isFinite(t.at));
 
   // A heist that finished while the page was closed has already been paid out.
   if (visibleCompletedMissions.length >= HEIST_SIZE) visibleCompletedMissions = [];
 
-  let currentTab = 'active'; // active (today) | tomorrow | jail | calendar | hood | notes
+  let currentTab = 'active'; // active (today) | tomorrow | jail | sahara | calendar | hood | notes
   let openTray = null;       // which job's action tray is open, e.g. "job-123"
   let ideaIndex = 0;
   const landedIds = new Set();
@@ -2632,17 +2703,17 @@ body.is-shake .wrap { animation: shake .4s; }
   const tabTomorrow = $('tab-tomorrow');
   const tomorrowListEl = $('tomorrow-list');
   const tomorrowEmptyEl = $('tomorrow-empty-state');
-  const TAB_ORDER = ['active', 'tomorrow', 'jail', 'calendar', 'hood', 'notes'];
+  const TAB_ORDER = ['active', 'tomorrow', 'jail', 'sahara', 'calendar', 'hood', 'notes'];
   const TAB_EL = {
-    active: tabActive, tomorrow: tabTomorrow, jail: tabJail, calendar: $('tab-calendar'), hood: $('tab-hood'),
+    active: tabActive, tomorrow: tabTomorrow, jail: tabJail, sahara: $('tab-sahara'), calendar: $('tab-calendar'), hood: $('tab-hood'),
     notes: $('tab-notes'),
   };
   const TAB_NAME = {
-    active: 'Today', tomorrow: 'Tomorrow', jail: 'Jail', calendar: 'Ezycal', hood: 'Hood',
+    active: 'Today', tomorrow: 'Tomorrow', jail: 'Jail', sahara: 'Sahara', calendar: 'Ezycal', hood: 'Hood',
     notes: 'Notes',
   };
   // Tabs that show their own panel instead of a job list.
-  const PANEL_TABS = { calendar: $('calendar-panel'), hood: $('hood-panel'), notes: $('notes-panel') };
+  const PANEL_TABS = { sahara: $('sahara-panel'), calendar: $('calendar-panel'), hood: $('hood-panel'), notes: $('notes-panel') };
   // Tabs switched off with the gear. Kept per device, like mute.
   let tabsOff = (Array.isArray(store.get('mp_tabs_off', [])) ? store.get('mp_tabs_off', []) : [])
     .filter((t) => TAB_ORDER.includes(t));
@@ -3268,7 +3339,7 @@ body.is-shake .wrap { animation: shake .4s; }
       TAB_EL[tab].tabIndex = on ? 0 : -1;
     });
 
-    // ezycal (the calendar), the Hood and notes: no jobs, so nothing below applies. The
+    // Sahara, ezycal (the calendar), the Hood and notes: no jobs, so nothing below applies. The
     // calendar and Hood frames load the first time they're opened and stay, so coming back is instant.
     Object.entries(PANEL_TABS).forEach(([tab, panel]) => {
       const on = currentTab === tab;
@@ -3280,6 +3351,9 @@ body.is-shake .wrap { animation: shake .4s; }
     if (currentTab === 'calendar' && !calendarFrame.getAttribute('src')) calendarFrame.setAttribute('src', CALENDAR_URL);
     if (currentTab === 'hood' && !hoodFrame.getAttribute('src')) hoodFrame.setAttribute('src', HOOD_URL);
     if (currentTab === 'notes') renderNotes();
+    // Don't rebuild under someone's fingers while they edit an item (a sync can land any time).
+    if (currentTab === 'sahara' && !(document.activeElement && document.activeElement.classList.contains('sahara-edit'))) renderSahara();
+    $('count-sahara').textContent = String(sahara.filter((x) => !x.done).length);
 
     $('count-active').textContent = String(active.length);
     $('count-tomorrow').textContent = String(lined.length);
@@ -4345,7 +4419,7 @@ body.is-shake .wrap { animation: shake .4s; }
   // ── Backup: progress only lives in this browser, so offer a file copy ──
   const BACKUP_KEYS = ['gta_missions', 'gta_visible_completed', 'gta_wins', 'gta_cash', 'gta_time_offset',
     'gta_heists', 'gta_big_score', 'gta_big_trophies', 'gta_tomorrow', 'gta_gone', 'gta_muted', 'gta_seeded',
-    'mp_notes', 'mp_notes_gone'];
+    'mp_notes', 'mp_notes_gone', 'mp_sahara', 'mp_sahara_gone'];
 
   // Notes: combined by id; a deleted note stays deleted; the newest edit of a note wins.
   function mergeNotes(d, sum) {
@@ -4359,6 +4433,22 @@ body.is-shake .wrap { animation: shake .4s; }
       else if (n.updatedAt > mine.updatedAt) { mine.text = n.text.slice(0, 5000); mine.updatedAt = n.updatedAt; sum.notes = (sum.notes || 0) + 1; }
     });
     notesGone = Array.from(goneIds).slice(-500);
+  }
+
+  // Sahara: combined by id; a deleted item stays deleted; the newest change to an item wins.
+  function mergeSahara(d, sum) {
+    const list = (v) => (Array.isArray(v) ? v : []);
+    const goneIds = new Set([...saharaGone, ...list(d.mp_sahara_gone).filter(Number.isFinite)]);
+    sahara = sahara.filter((x) => !goneIds.has(x.id));
+    list(d.mp_sahara).map(cleanSahara).forEach((x) => {
+      if (!x || goneIds.has(x.id)) return;
+      const mine = sahara.find((y) => y.id === x.id);
+      if (!mine) sahara.push(x);
+      else if (x.updatedAt > mine.updatedAt) Object.assign(mine, x);
+      else return;
+      sum.sahara = (sum.sahara || 0) + 1;
+    });
+    saharaGone = Array.from(goneIds).slice(-500);
   }
 
   // Merge a backup into what is on this device. Nothing is overwritten:
@@ -4425,11 +4515,13 @@ body.is-shake .wrap { animation: shake .4s; }
     trophies = trophies.sort((a, b) => b.at - a.at).slice(0, 100);
 
     mergeNotes(d, sum);
+    mergeSahara(d, sum);
 
     gone = Array.from(goneSet).slice(-500);
     store.set('gta_seeded', true);
     saveData();
     saveNotes();
+    saveSahara();
     renderUI();
     return sum;
   }
@@ -4461,6 +4553,7 @@ body.is-shake .wrap { animation: shake .4s; }
         if (sum.added) bits.push(`${sum.added} job${sum.added === 1 ? '' : 's'} added`);
         if (sum.lined) bits.push(`${sum.lined} lined up`);
         if (sum.removed) bits.push(`${sum.removed} already done elsewhere`);
+        if (sum.sahara) bits.push(`${sum.sahara} for Sahara`);
         toast(bits.length ? `Merged · ${bits.join(' · ')}` : 'Merged · already up to date', { duration: 4500 });
       } catch { toast("That isn't a Mission Board backup"); }
     };
@@ -4570,6 +4663,7 @@ body.is-shake .wrap { animation: shake .4s; }
       gta_wins: totalWinsCount, gta_cash: totalCash, gta_heists: heistsScored,
       gta_big_score: bigScore, gta_big_trophies: trophies, gta_gone: gone,
       mp_notes: notes, mp_notes_gone: notesGone,
+      mp_sahara: sahara, mp_sahara_gone: saharaGone,
     }));
     const load = (src) => new Promise((resolve, reject) => {
       const s = document.createElement('script');
@@ -4593,6 +4687,10 @@ body.is-shake .wrap { animation: shake .4s; }
       if (notes.some((n) => !theirNotes.has(n.id) || n.updatedAt > theirNotes.get(n.id).updatedAt)) return true;
       const theirNotesGone = new Set(list(d.mp_notes_gone));
       if (notesGone.some((g) => !theirNotesGone.has(g))) return true;
+      const theirSahara = new Map(list(d.mp_sahara).map((x) => [x && x.id, x]));
+      if (sahara.some((x) => !theirSahara.has(x.id) || x.updatedAt > (theirSahara.get(x.id).updatedAt || 0))) return true;
+      const theirSaharaGone = new Set(list(d.mp_sahara_gone));
+      if (saharaGone.some((g) => !theirSaharaGone.has(g))) return true;
       const tb = d.gta_big_score;
       if (bigScore && !tb) return true;
       if (bigScore && tb && tb.id === bigScore.id) {
@@ -4613,6 +4711,7 @@ body.is-shake .wrap { animation: shake .4s; }
         if (sum.removed) bits.push(`${sum.removed} done or moved`);
         if (sum.updated) bits.push(`${sum.updated} starred`);
         if (sum.notes) bits.push(`${sum.notes} note${sum.notes === 1 ? '' : 's'}`);
+        if (sum.sahara) bits.push(`${sum.sahara} for Sahara`);
         if (bits.length) toast(`Synced · ${bits.join(' · ')}`);
       }
       if (cloudIsBehind(d || {})) schedule(1500);
@@ -4998,6 +5097,133 @@ body.is-shake .wrap { animation: shake .4s; }
         renderNotes();
       },
     });
+  });
+
+  // ── Sahara: a list with no clock ───────────────────────────────────────
+  const saharaForm = $('sahara-form');
+  const saharaInput = $('sahara-input');
+  const saharaListEl = $('sahara-list');
+  let saharaOpen = null; // the item whose edit tray is open
+  const saveSahara = () => {
+    store.set('mp_sahara', sahara);
+    store.set('mp_sahara_gone', saharaGone);
+    if (onSaved) onSaved();
+  };
+
+  function saharaEl(x) {
+    const open = saharaOpen === x.id;
+    const cls = ['job', 'job--sahara'];
+    if (x.done) cls.push('is-ticked');
+    if (open) cls.push('is-open');
+    let tray = null;
+    if (open) {
+      const edit = h('input', { class: 'sahara-edit', type: 'text', maxlength: '200', enterkeyhint: 'done', 'aria-label': 'Edit item' });
+      edit.value = x.text;
+      tray = h('div', { class: 'job-tray', id: `tray-sahara-${x.id}` }, edit,
+        h('button', { class: 'tray-btn', type: 'button', 'data-act': 'toggle' }, iconEl(ICON.check), 'Save'),
+        h('button', { class: 'tray-btn tray-btn--danger', type: 'button', 'data-act': 'delete' }, iconEl(ICON.x), 'Delete'));
+    }
+    return h('li', { class: cls.join(' '), 'data-id': String(x.id) },
+      h('button', { class: 'job-done', type: 'button', 'data-act': 'done', 'aria-pressed': String(x.done), 'aria-label': `Done: ${x.text}`, icon: ICON.check }),
+      h('button', { class: 'job-body', type: 'button', 'data-act': 'toggle', 'aria-expanded': String(open), 'aria-controls': open ? `tray-sahara-${x.id}` : null },
+        h('span', { class: 'job-text' }, x.text)),
+      tray);
+  }
+  // Still to do first, newest at the top; then the done ones, latest first.
+  function renderSahara() {
+    const items = sahara.slice().sort((a, b) => (a.done - b.done) || (a.done ? b.updatedAt - a.updatedAt : b.id - a.id));
+    const done = items.filter((x) => x.done).length;
+    saharaListEl.replaceChildren(...items.map(saharaEl));
+    saharaListEl.hidden = items.length === 0;
+    $('sahara-empty').hidden = items.length > 0;
+    $('sahara-bar').hidden = items.length === 0;
+    $('sahara-bar-text').textContent = `${items.length - done} to go · ${done} done`;
+    $('sahara-clear').hidden = done === 0;
+    $('count-sahara').textContent = String(items.length - done);
+  }
+  function removeSahara(removed, msg) {
+    const ids = new Set(removed.map((x) => x.id));
+    sahara = sahara.filter((x) => !ids.has(x.id));
+    saharaGone = saharaGone.concat([...ids]).slice(-500);
+    saharaOpen = null;
+    holdSync();
+    saveSahara();
+    renderSahara();
+    sfx.drop();
+    toast(msg, {
+      action: 'Undo',
+      duration: 5000,
+      onAction: () => {
+        saharaGone = saharaGone.filter((g) => !ids.has(g));
+        const t = Date.now();
+        sahara = sahara.concat(removed.map((x) => ({ ...x, updatedAt: t })));
+        saveSahara();
+        renderSahara();
+      },
+    });
+  }
+  saharaForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const text = saharaInput.value.trim();
+    saharaInput.focus();
+    if (!text) return;
+    let id = Date.now();
+    while (sahara.some((x) => x.id === id)) id++;
+    sahara.push({ id, sec: 'todo', text, done: false, updatedAt: Date.now() });
+    saharaInput.value = '';
+    saveSahara();
+    renderSahara();
+    sfx.add();
+    haptic(12);
+  });
+  const saharaOf = (el) => {
+    const li = el.closest('.job');
+    return li && sahara.find((x) => x.id === Number(li.dataset.id));
+  };
+  saharaListEl.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-act]');
+    const x = btn && saharaOf(btn);
+    if (!x) return;
+    const act = btn.dataset.act;
+    if (act === 'delete') { removeSahara([x], 'Deleted'); return; }
+    if (act === 'done') {
+      x.done = !x.done;
+      x.updatedAt = Date.now();
+      saveSahara();
+      if (x.done) { sfx.coin(); haptic(25); } else sfx.tick();
+    } else {
+      saharaOpen = saharaOpen === x.id ? null : x.id;
+      sfx.tick();
+    }
+    renderSahara();
+    const again = saharaListEl.querySelector(`[data-id="${x.id}"] .${act === 'done' ? 'job-done' : 'job-body'}`);
+    if (again) again.focus({ preventScroll: true });
+  });
+  // Edits save as you type; an emptied box keeps the old text.
+  saharaListEl.addEventListener('input', (e) => {
+    const x = saharaOf(e.target);
+    const text = e.target.value.trim();
+    if (!x || !text) return;
+    x.text = text;
+    x.updatedAt = Date.now();
+    saveSahara();
+    e.target.closest('.job').querySelector('.job-text').textContent = text;
+  });
+  saharaListEl.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' || !e.target.classList.contains('sahara-edit')) return;
+    e.preventDefault();
+    saharaOpen = null;
+    renderSahara();
+  });
+  $('sahara-clear').addEventListener('click', () => {
+    const done = sahara.filter((x) => x.done);
+    if (done.length) removeSahara(done, `Cleared ${done.length} done`);
+  });
+  // Mission Possible Pro open in another window on this device saves the same list: pick up its changes.
+  window.addEventListener('storage', (e) => {
+    if (e.key !== 'mp_sahara' && e.key !== 'mp_sahara_gone') return;
+    loadSahara();
+    renderBoard();
   });
 
   // ── Ezycal and Hood frames: fit the screen ─────────────────────────────
